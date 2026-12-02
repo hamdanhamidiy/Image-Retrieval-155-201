@@ -1,0 +1,28 @@
+.stApp {background:#faf9f5;}
+.block-container {max-width:1280px;padding:2.3rem 3rem 3rem;}
+[data-testid="stHeader"] {background:rgba(250,249,245,.94);}
+[data-testid="stToolbar"] {right:1rem;}
+[data-testid="stMainBlockContainer"] h1 {font-size:clamp(2.2rem,4vw,3.6rem);font-weight:600;letter-spacing:-.045em;line-height:1.04;color:#24362e;}
+[data-testid="stMainBlockContainer"] h2 {font-size:1.55rem;font-weight:600;letter-spacing:-.025em;}
+[data-testid="stMainBlockContainer"] h3 {font-size:1.1rem;letter-spacing:-.015em;}
+.brand {display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d9ddd2;padding:0 0 15px;margin-bottom:14px;gap:12px;}
+.brandname {font-weight:700;font-size:1.16rem;letter-spacing:-.04em;color:#253b30;}
+.brandmark {display:inline-block;background:#36584b;color:#fff;width:29px;height:29px;text-align:center;line-height:29px;border-radius:5px;margin-right:10px;font-size:17px;}
+.eyebrow {font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:#6e756a;}
+.hero {padding:12px 0 7px;}
+.hero p {max-width:650px;font-size:1rem;line-height:1.65;color:#60685c;margin-top:9px;}
+.hero h1 {margin:7px 0!important;}
+.meta {font-size:.78rem;line-height:1.45;color:#686f64;}
+.rank {font-size:.73rem;letter-spacing:.09em;font-weight:700;color:#657268;margin-bottom:5px;}
+.result-name {font-size:1.04rem;font-weight:650;margin:4px 0 0;overflow-wrap:anywhere;}
+.match {color:#36584b;font-size:.74rem;font-weight:600;}
+.miss {color:#985f40;font-size:.74rem;}
+[data-testid="stImage"] img {border-radius:5px;}
+[data-testid="stMetric"] {border-top:1px solid #d9ddd2;padding:10px 0 0;}
+[data-testid="stMetricValue"] {font-size:1.8rem;font-weight:550;letter-spacing:-.04em;}
+[data-testid="stMetricLabel"] {font-size:.78rem;}
+[data-testid="stTabs"] [role="tab"] {font-size:.95rem;font-weight:600;padding:8px 16px;}
+.stButton button {border-radius:5px;font-weight:600;min-height:2.6rem;}
+[data-testid="stVerticalBlockBorderWrapper"] {border-color:#dedfd6!important;border-radius:8px!important;}
+.footer {border-top:1px solid #d9ddd2;padding-top:14px;color:#70786d;font-size:.78rem;margin-top:20px;}
+@media(max-width:720px){.block-container{padding:1.1rem 1rem;}.brand{align-items:flex-start;}.brand .eyebrow{text-align:right;font-size:.62rem;}}

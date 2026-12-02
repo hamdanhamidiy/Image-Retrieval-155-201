@@ -1,0 +1,10 @@
+{
+  "raw": 2448,
+  "unique": 2358,
+  "duplicates": 90,
+  "near_pairs": 134,
+  "same_label_pairs": 134,
+  "failures": 0,
+  "cross_split_groups": 0,
+  "seed": 42
+}
