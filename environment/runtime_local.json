@@ -1,0 +1,21 @@
+{
+  "status": "completed",
+  "seed": 42,
+  "dataset_sha256": "1bca22bbe832d9a8050dfa4d5ade1203fe123ccb42a30f9107c80d9d5effbaf9",
+  "raw_count": 2448,
+  "duplicates": 90,
+  "unique": 2358,
+  "phash_pairs": 134,
+  "query": 472,
+  "gallery": 1886,
+  "python": "3.13.5",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "cv2": "4.13.0",
+    "scipy": "1.17.0",
+    "skimage": "0.26.0",
+    "PIL": "12.3.0",
+    "matplotlib": "3.10.8"
+  }
+}

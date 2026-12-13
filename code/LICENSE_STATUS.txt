@@ -1,0 +1,1 @@
+No new code license has been granted by this packaging step. The code belongs to its respective rights holders. Obtain the authors' and other rights holders' agreement before applying a public source-code license (for example, MIT). Keep the dataset's separate attribution and license. Do not treat this notice as a grant of permission to redistribute.

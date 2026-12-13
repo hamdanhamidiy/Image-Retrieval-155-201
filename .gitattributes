@@ -1,2 +1,0 @@
-assets/index.npz filter=lfs diff=lfs merge=lfs -text
-assets/images.zip filter=lfs diff=lfs merge=lfs -text

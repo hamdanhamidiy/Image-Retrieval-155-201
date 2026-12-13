@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg
+cd "$(dirname "$0")"
+exec python main.py --dataset "${CBIR_DATASET:-../data/Mendeley_Batik_Dataset.zip}" --results "${CBIR_RESULTS:-../results}"

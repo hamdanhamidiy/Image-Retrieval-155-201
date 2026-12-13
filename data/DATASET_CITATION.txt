@@ -1,0 +1,4 @@
+Muhammad Taufik Dwi Putra and M Fauzan Al Zamzami (2025). Batik Kawung, Megamendung, Parang, Sekarjagad, and Truntum Image Dataset. Mendeley Data, Version 1. DOI: 10.17632/5hp2dg7n3m.1.
+https://data.mendeley.com/datasets/5hp2dg7n3m/1
+Source license: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+The dataset ZIP is the unmodified archive bundled in the supplied P12 project; duplicate removal and resizing are performed in the computation, not by editing the source ZIP. Before public redistribution, confirm the source license and any underlying third-party image rights. Preserve attribution and any original notices.

@@ -1,0 +1,28 @@
+<style>
+[data-testid="stAppViewContainer"] { background:#F8F7F3; }
+[data-testid="stHeader"] { background:rgba(248,247,243,.95); }
+.block-container { max-width:1200px; padding-top:2.5rem; padding-bottom:3rem; }
+h1,h2,h3 { letter-spacing:-.04em; color:#24332B; }
+h1 { font-size:clamp(2.4rem,5vw,4.1rem); font-weight:650; line-height:1.07; margin:.4rem 0 .7rem; }
+h2 { font-size:1.65rem; }
+.brand { display:flex;align-items:center;justify-content:space-between;gap:1rem; padding:0 0 1rem;border-bottom:1px solid #D8DAD2; }
+.brand-name { font-family:Georgia,serif;font-size:1.7rem;font-weight:700;letter-spacing:-.04em; }
+.brand-name span { color:#7A8A77;font:500 .72rem system-ui;letter-spacing:.14em;margin-left:.7rem; }
+.eyebrow { font-size:.71rem;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:#627364; }
+.hero { padding:2.2rem 0 1.5rem; }
+.hero p { color:#58655D;font-size:1.06rem;max-width:40rem;line-height:1.65; }
+.section-label { font-size:.73rem;letter-spacing:.15em;font-weight:700;color:#617165;margin:1.25rem 0 .45rem; }
+.rank { border-top:2px solid #9AA99B;padding-top:.6rem;font-size:.75rem;letter-spacing:.12em;color:#5D6E61;font-weight:700; }
+.rank.first { border-color:#35594C;color:#35594C; }
+.statline { padding:.9rem 0;border-bottom:1px solid #D8DAD2;display:flex;justify-content:space-between;align-items:center;gap:.5rem; }
+.statline strong { font-size:1.45rem;font-weight:650;letter-spacing:-.035em; }
+[data-testid="stMetric"] { border-top:1px solid #D1D8CF; padding-top:.8rem; }
+[data-testid="stMetricValue"] { font-size:1.8rem;letter-spacing:-.045em; }
+[data-testid="stImage"] img { border-radius:5px; }
+.stButton button, .stDownloadButton button { border-radius:5px;font-weight:600;min-height:2.65rem; }
+[data-testid="stRadio"] div[role="radiogroup"] { gap:.45rem 1.4rem;flex-wrap:wrap; }
+[data-testid="stFileUploaderDropzone"] { border:1px dashed #AEB9AD;border-radius:5px; }
+[data-testid="stCaptionContainer"] { color:#657168; }
+hr { margin:1.35rem 0; border-color:#D8DAD2; }
+@media (max-width:640px) { .block-container {padding-top:1.6rem;} .brand-name span{display:none;} .hero{padding-top:1.2rem;} }
+</style>

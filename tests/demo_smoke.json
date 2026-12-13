@@ -1,0 +1,13 @@
+{
+  "query": "Batik Motif Dataset/Kawung/baru_0005,kawung.jpg",
+  "all_seven_top5_match": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "S5": true,
+    "S6": true,
+    "S7": true
+  },
+  "scope": "single offline query; not browser UI test"
+}

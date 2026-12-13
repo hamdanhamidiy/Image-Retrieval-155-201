@@ -1,0 +1,1 @@
+PASS: 105/105 saved top-5 comparisons, 7/7 new-image searches, dataset SHA256, all index paths, 3304 query records and aggregate mAP.
