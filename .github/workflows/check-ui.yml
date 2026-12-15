@@ -31,6 +31,11 @@ jobs:
           assert ".testing-hero" in css
           assert "[data-baseweb=\"popover\"]" in css
           assert "background: #EAF5FC !important" in css
+          assert "key=\'query_panel\'" in app
+          assert "key=\'method_panel\'" in app
+          assert ".st-key-query_panel" in css
+          assert ".st-key-method_panel" in css
+          assert "background-color: #F8FCFE !important" in css
           assert css.startswith("<style>") and css.strip().endswith("</style>")
           print("Static UI checks OK")
           PY
