@@ -24,8 +24,13 @@ jobs:
           css = Path("code/style.css").read_text(encoding="utf-8")
           assert "from demo import SCENARIO_LABELS, search" in app
           assert "render_results(matches, known_label)" in app
-          assert "dash-overview" in app
-          assert ".dash-overview" in css
+          assert "testing-hero" in app
+          assert "file_uploader" in app
+          assert "search(im, index, method)" in app
+          assert "Ringkasan eksperimen" not in app
+          assert ".testing-hero" in css
+          assert "[data-baseweb=\"popover\"]" in css
+          assert "background: #EAF5FC !important" in css
           assert css.startswith("<style>") and css.strip().endswith("</style>")
           print("Static UI checks OK")
           PY
