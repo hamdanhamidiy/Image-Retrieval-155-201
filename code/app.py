@@ -173,7 +173,7 @@ known_path = None
 known_label = None
 source_id = None
 with left:
-    with st.container(border=True):
+    with st.container(border=True, key='query_panel'):
         st.markdown('<div class="panel-heading"><span>01 / INPUT IMAGE</span><h3>Pilih gambar kueri</h3><p>Gambar yang ingin ditemukan kemiripannya.</p></div>', unsafe_allow_html=True)
         source = st.radio('Sumber gambar', ['Contoh dataset', 'Unggah gambar'], horizontal=True)
         if source == 'Contoh dataset':
@@ -204,7 +204,7 @@ with left:
                 unsafe_allow_html=True,
             )
 with right:
-    with st.container(border=True):
+    with st.container(border=True, key='method_panel'):
         st.markdown('<div class="panel-heading"><span>02 / SEARCH SETTINGS</span><h3>Atur metode pencarian</h3><p>Fitur dan jarak yang digunakan untuk ranking.</p></div>', unsafe_allow_html=True)
         s = st.selectbox('Skenario utama', list(SCENARIO_LABELS), index=6,
                          format_func=scenario_name)
