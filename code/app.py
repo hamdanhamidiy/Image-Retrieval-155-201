@@ -136,106 +136,156 @@ def render_bars(rows, field, metric_name):
 
 
 
-st.markdown('<div class="brand"><div class="brand-lockup"><div class="brand-mark">B.</div><div><div class="brand-name">Batik Atlas</div><div class="brand-sub">Visual retrieval laboratory</div></div></div><div class="brand-right"><span class="brand-caption"><i class="live-dot"></i>P12 · Informatika UMM</span></div></div>', unsafe_allow_html=True)
-page = st.radio('Navigasi', ['Pencarian', 'Evaluasi', 'Koleksi', 'Metode'], horizontal=True, label_visibility='collapsed', key='page')
+st.markdown(
+    '<header class="atlas-header"><div class="atlas-id"><span class="atlas-symbol">✳</span>'
+    '<div><strong>BATIK ATLAS</strong><small>INDONESIAN VISUAL ARCHIVE</small></div></div>'
+    '<div class="atlas-edition"><span class="online-dot"></span> RESEARCH COLLECTION / 2026</div></header>',
+    unsafe_allow_html=True,
+)
+page = st.radio('Navigasi', ['Pencarian', 'Evaluasi', 'Koleksi', 'Metode'],
+                horizontal=True, label_visibility='collapsed', key='page')
 
 if page == 'Pencarian':
-    left, right = st.columns([1.55, 1], gap='large')
-    with left:
-        st.markdown('<div class="hero"><div class="eyebrow">Eksplorasi budaya × Computer vision</div><h1>Jejak motif.<br><em>Ditemukan lewat visual.</em></h1><p>Jelajahi arsip batik Indonesia dengan pencarian berbasis warna, tekstur, dan arah tepi. Unggah gambar atau pilih sampel; sistem akan menyusun lima citra galeri paling dekat.</p><div class="hero-pills"><span>HSV / RGB</span><span>Local Binary Pattern</span><span>Histogram of Oriented Gradients</span></div></div>', unsafe_allow_html=True)
-    with right:
-        st.markdown('<div class="visual-title"><span>Cuplikan arsip penelitian</span><strong>ORIGINAL DATASET</strong></div>', unsafe_allow_html=True)
-        hero_cols = st.columns(3, gap='small')
-        for col, motif in zip(hero_cols, ['Kawung','Megamendung','Parang']):
-            i = gallery[labels[gallery]==motif][0]
-            col.image(view_image(dataset_image(paths[i])), use_container_width=True)
-            col.markdown(f'<div class="motif-caption">{motif}</div>', unsafe_allow_html=True)
-        st.caption('Contoh gambar langsung dari koleksi galeri P12; bukan ilustrasi buatan.')
-    a,b,c = st.columns(3)
-    a.metric('Gambar galeri','1.886'); b.metric('Motif batik','05'); c.metric('Metode retrieval','07')
-    st.markdown('<div class="prelude"><strong>Alur demo</strong><span class="arrow">01</span>Pilih sampel / unggah foto<span class="arrow">02</span>Tentukan metode<span class="arrow">03</span>Lihat lima citra terdekat</div>', unsafe_allow_html=True)
-    st.divider()
-    left, right = st.columns([1, 1.1], gap='large')
-    im = None; known_path = None; known_label = None; source_id = None
+    motif_hero = ['Kawung', 'Parang', 'Megamendung', 'Truntum']
+    tiles = []
+    for motif in motif_hero:
+        i = gallery[labels[gallery] == motif][0]
+        tiles.append(
+            f'<div class="mosaic-tile"><img src="{thumb_uri(paths[i], 760)}" alt="Batik {esc(motif)}">'
+            f'<span>{esc(motif).upper()}</span></div>'
+        )
+    st.markdown(
+        '<div class="museum-hero"><div class="museum-copy">'
+        '<div class="museum-index"><span>✣</span> CULTURAL IMAGE / 001</div>'
+        '<h1>Jejak budaya.<br><em>Dicari lewat visual.</em></h1>'
+        '<p>Jelajahi ribuan citra batik Indonesia dengan sistem temu kembali berbasis warna, '
+        'tekstur, dan struktur tepi. Satu gambar kueri, lima hasil terdekat.</p>'
+        '<div class="museum-pills"><span>HSV · RGB</span><span>LBP · HOG</span>'
+        '<span>7 RESEARCH METHODS</span></div></div>'
+        '<div class="museum-gallery">' + ''.join(tiles) +
+        '<div class="museum-counter"><strong>2,358</strong><small>GAMBAR UNIK<br>DALAM PENELITIAN</small></div>'
+        '</div></div>', unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="workflow-strip">'
+        '<div><b>01</b><span><strong>Input gambar</strong><small>Dataset / unggah</small></span></div>'
+        '<div><b>02</b><span><strong>Metode retrieval</strong><small>7 skenario</small></span></div>'
+        '<div><b>03</b><span><strong>Hasil pencarian</strong><small>5 ranking nyata</small></span></div>'
+        '</div>', unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="editorial-section"><small>THE RETRIEVAL STUDIO</small>'
+        '<h2>Mulai pencarian.</h2><p>Unggah foto atau ambil contoh dari dataset. '
+        'Pilih metode untuk membandingkan gambar dengan galeri penelitian.</p></div>',
+        unsafe_allow_html=True,
+    )
+    left, right = st.columns([1.05, .95], gap='large')
+    im = None
+    known_path = None
+    known_label = None
+    source_id = None
     with left:
         with st.container(border=True):
-            section('01 / GAMBAR KUERI')
-            source = st.radio('Sumber gambar', ['Contoh dataset','Unggah gambar'], horizontal=True)
+            st.markdown('<div class="panel-heading"><span>01 / INPUT IMAGE</span><h3>Pilih gambar kueri</h3><p>Gambar yang ingin ditemukan kemiripannya.</p></div>', unsafe_allow_html=True)
+            source = st.radio('Sumber gambar', ['Contoh dataset', 'Unggah gambar'], horizontal=True)
             if source == 'Contoh dataset':
                 motif = st.selectbox('Motif contoh', MOTIFS)
-                choices = query[labels[query]==motif].tolist()
-                selected = st.selectbox('Gambar kueri', choices, format_func=lambda x:Path(str(paths[x])).name, key='sample_'+motif)
-                known_path = str(paths[selected]); known_label = str(labels[selected]); source_id = known_path
+                choices = query[labels[query] == motif].tolist()
+                selected = st.selectbox('Gambar kueri', choices,
+                                        format_func=lambda x: Path(str(paths[x])).name,
+                                        key='sample_' + motif)
+                known_path = str(paths[selected])
+                known_label = str(labels[selected])
+                source_id = known_path
                 im = dataset_image(known_path)
             else:
-                upload = st.file_uploader('Pilih gambar (maks. 15 MB)', type=['jpg','jpeg','png','webp','bmp'])
+                upload = st.file_uploader('Unggah JPG, PNG, WEBP atau BMP (maks. 15 MB)',
+                                          type=['jpg','jpeg','png','webp','bmp'])
                 if upload is not None:
                     try:
-                        data = upload.getvalue(); im = decode(data); source_id = hashlib.sha256(data).hexdigest()
-                    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as e:
-                        st.error(f'Gambar tidak bisa diproses: {e}')
+                        data = upload.getvalue()
+                        im = decode(data)
+                        source_id = hashlib.sha256(data).hexdigest()
+                    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as err:
+                        st.error(f'Gambar tidak dapat dibaca: {err}')
             if im is not None:
-                st.image(view_image(im), width=230, caption=f'Kueri · {known_label or "unggahan pengguna"}')
+                st.markdown(
+                    f'<div class="input-preview"><img src="{pil_uri(im, 660)}" alt="Gambar kueri">'
+                    f'<div><span>QUERY / READY</span><strong>{esc(known_label or "Foto pengguna")}</strong>'
+                    '<small>Siap diproses sebagai fitur visual</small></div></div>',
+                    unsafe_allow_html=True,
+                )
     with right:
         with st.container(border=True):
-            section('02 / KONFIGURASI PENCARIAN')
-            s = st.selectbox('Skenario utama', list(SCENARIO_LABELS), index=6, format_func=scenario_name)
-            compare = st.checkbox('Bandingkan dengan skenario lain')
-            other = st.selectbox('Skenario pembanding', [x for x in SCENARIO_LABELS if x!=s], format_func=scenario_name) if compare else None
-            st.markdown(f'<div class="statline"><span>Dimensi fitur</span><strong>{DIMS[s]:,}</strong></div>', unsafe_allow_html=True)
-            st.caption('S1–S4: baseline warna. S5–S7: fusi fitur dengan bobot sama. Semua mencari di galeri yang sama.')
-            st.caption('Jarak terkecil menempati ranking pertama; bukan persentase kemiripan atau probabilitas.')
-            clicked = st.button('Cari gambar serupa', type='primary', use_container_width=True, disabled=im is None)
+            st.markdown('<div class="panel-heading"><span>02 / SEARCH SETTINGS</span><h3>Atur metode pencarian</h3><p>Fitur dan jarak yang digunakan untuk ranking.</p></div>', unsafe_allow_html=True)
+            s = st.selectbox('Skenario utama', list(SCENARIO_LABELS), index=6,
+                             format_func=scenario_name)
+            compare = st.checkbox('Bandingkan dengan metode lain')
+            other = st.selectbox('Skenario pembanding',
+                                 [x for x in SCENARIO_LABELS if x != s],
+                                 format_func=scenario_name) if compare else None
+            st.markdown(
+                f'<div class="settings-stats"><div><small>FITUR</small><strong>{esc(SCENARIO_LABELS[s])}</strong></div>'
+                f'<div><small>DIMENSI</small><strong>{DIMS[s]:,}</strong></div></div>',
+                unsafe_allow_html=True,
+            )
+            st.caption('S1–S4: fitur warna. S5–S7: fusi fitur dengan bobot sama. Urutan ranking berdasarkan jarak terkecil.')
+            clicked = st.button('Cari 5 gambar terdekat  →', type='primary',
+                                use_container_width=True, disabled=im is None)
     signature = (source_id, s, other)
     if clicked and im is not None:
         output = []
         try:
-            with st.spinner('Mengekstrak fitur dan mengurutkan galeri...'):
-                for method in [s]+([other] if other else []):
-                    t = perf_counter(); matches = search(im, index, method); elapsed = (perf_counter()-t)*1000
+            with st.spinner('Menghitung fitur dan mengurutkan 1.886 citra galeri…'):
+                for method in [s] + ([other] if other else []):
+                    t = perf_counter()
+                    matches = search(im, index, method)
+                    elapsed = (perf_counter() - t)*1000
                     output.append((method, matches, elapsed))
             st.session_state['retrieval'] = (signature, output)
-        except Exception as e:
+        except Exception as err:
             st.session_state.pop('retrieval', None)
-            st.error(f'Pencarian gagal: {e}')
+            st.error(f'Pencarian gagal: {err}')
     cached = st.session_state.get('retrieval')
     if cached and cached[0] == signature and im is not None:
-        st.divider(); section('03 / HASIL PENCARIAN')
-        st.markdown('<div class="small-heading">Lima gambar dengan jarak fitur terkecil</div>', unsafe_allow_html=True)
-        st.caption('Urutan dihasilkan oleh indeks fitur asli. Nilai jarak bukan probabilitas atau persen kemiripan.')
+        st.markdown(
+            '<div class="editorial-section result-section"><small>VISUAL MATCHES / LIVE RETRIEVAL</small>'
+            '<h2>Lima hasil terdekat.</h2><p>Seluruh hasil berasal dari proses ranking sebenarnya, '
+            'bukan contoh gambar yang dipilih secara manual.</p></div>', unsafe_allow_html=True,
+        )
         per_query = table('per_query.csv') if known_path else None
         for method, matches, elapsed in cached[1]:
-            st.markdown(f'**{scenario_name(method)}**')
-            st.caption(f'{len(gallery):,} citra dibandingkan · ekstraksi + pencarian pada proses ini: {elapsed:.1f} ms (tidak termasuk tampilan)')
-            cols = st.columns(5, gap='small')
-            for rank, (col, (path, label, dist)) in enumerate(zip(cols,matches),1):
-                with col:
-                    with st.container(border=True):
-                        st.markdown(f'<div class="rank {"first" if rank==1 else ""}"><span>POSISI / {rank:02}</span></div>', unsafe_allow_html=True)
-                        st.image(view_image(dataset_image(path)), use_container_width=True)
-                        st.markdown(f'**{label}**')
-                        st.caption(f'Jarak fitur · {dist:.6f}')
-                        if known_label:
-                            state = 'match' if label == known_label else 'different'
-                            caption = 'Motif sesuai' if label == known_label else 'Label berbeda'
-                            st.markdown(f'<span class="result-state {state}">{caption}</span>', unsafe_allow_html=True)
-                        else:
-                            st.markdown('<span class="result-state neutral">Hasil retrieval</span>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="result-summary"><div><small>ACTIVE SCENARIO</small>'
+                f'<strong>{esc(scenario_name(method))}</strong></div>'
+                f'<div><small>GALLERY SEARCHED</small><b>1.886 IMAGES</b></div>'
+                f'<div><small>SEARCH TIME</small><b>{elapsed:.1f} ms</b></div></div>',
+                unsafe_allow_html=True,
+            )
+            render_results(matches, known_label)
             if known_label:
-                hits=sum(label==known_label for _,label,_ in matches); R=int(np.sum(labels[gallery]==known_label))
-                recorded=per_query[(per_query.scenario==method)&(per_query.query_path==known_path)]
-                x,y,z=st.columns(3)
-                x.metric('Precision@5 (demo)', pct(hits/5)); y.metric('Recall@5 (demo)', pct(hits/R,3));
-                if not recorded.empty: z.metric('AP (arsip eksperimen)', pct(recorded.iloc[0].average_precision))
-                st.caption(f'{hits}/5 hasil berlabel sama; {R} citra relevan di seluruh galeri. AP berasal dari ranking lengkap eksperimen P12 yang disimpan.')
+                hits = sum(label == known_label for _, label, _ in matches)
+                R = int(np.sum(labels[gallery] == known_label))
+                recorded = per_query[(per_query.scenario == method) &
+                                     (per_query.query_path == known_path)]
+                x,y,z = st.columns(3)
+                x.metric('Precision@5 · kueri', pct(hits/5))
+                y.metric('Recall@5 · kueri', pct(hits/R,3))
+                if not recorded.empty:
+                    z.metric('AP · ranking lengkap', pct(recorded.iloc[0].average_precision))
+                st.caption(f'{hits}/5 label hasil sesuai dengan {known_label}. '
+                           f'AP diambil dari ranking lengkap pada arsip eksperimen P12.')
             else:
-                st.caption('Label kueri tidak diketahui. Precision, Recall, dan AP tidak dihitung; label hasil bukan prediksi motif kueri.')
-            export=pd.DataFrame([{'rank':i,'path':p,'label':l,'distance':d} for i,(p,l,d) in enumerate(matches,1)])
-            st.download_button(f'Unduh ranking {method}',export.to_csv(index=False).encode('utf-8'),'ranking_'+method+'.csv','text/csv',key='dl_'+method)
+                st.info('Label unggahan baru tidak diketahui. Precision, Recall, dan AP tidak dihitung; label hasil bukan prediksi motif gambar kueri.')
+            export = pd.DataFrame([{'rank':i, 'path':p, 'label':l, 'distance':d}
+                                   for i, (p,l,d) in enumerate(matches,1)])
+            st.download_button(f'Unduh ranking {method}', export.to_csv(index=False).encode('utf-8'),
+                               'ranking_'+method+'.csv', 'text/csv', key='dl_'+method)
             st.divider()
-        if other: st.caption('Bandingkan urutan gambar dan relevansi, bukan besar jarak antarskenario karena ruang fitur berbeda.')
+        if other:
+            st.caption('Nilai jarak antarskenario tidak setara secara langsung karena ruang fitur berbeda.')
     elif im is not None:
-        st.caption('Klik Cari gambar serupa untuk memulai pencarian aktual.')
+        st.markdown('<div class="input-ready">● &nbsp; Gambar siap. Klik tombol pencarian untuk menghasilkan ranking.</div>', unsafe_allow_html=True)
 
 elif page == 'Evaluasi':
     section('P12 / EKSPERIMEN ASLI'); st.title('Hasil penelitian')
