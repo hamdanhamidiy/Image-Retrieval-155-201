@@ -358,16 +358,44 @@ elif page == 'Koleksi':
     st.markdown('<div class="gallery-grid">' + ''.join(cards) + '</div>',unsafe_allow_html=True)
 
 else:
-    section('METODOLOGI / P12'); st.title('Dari gambar ke ranking')
-    st.write('Tidak ada training model klasifikasi. Aplikasi menggunakan fungsi ekstraksi fitur dan perhitungan jarak asli P12.')
-    a,b,c=st.columns(3)
-    a.metric('Data awal','2.448'); b.metric('Citra unik','2.358'); c.metric('Duplikat identik','90')
-    st.caption('134 kandidat pasangan pHash; split group-aware seed 42: 472 query dan 1.886 gallery.')
-    st.divider()
-    for name, detail in [('01 / Preprocessing','Koreksi EXIF, RGB, resize 224 × 224 bilinear.'),('02 / Ekstraksi fitur','HSV/RGB: histogram gabungan 8³ (512). LBP: 8 tetangga, radius 1 (256). HOG: 64 × 64, 9 orientasi, sel 8 × 8 dan blok 2 × 2 (1.764).'),('03 / Normalisasi dan fusi','Histogram warna L1; LBP dan HOG L2 sesuai implementasi P12. Fusi menormalisasi tiap blok L2 dengan bobot 1/√m.'),('04 / Ranking','Euclidean, Manhattan atau Cosine; urut jarak naik, tie-break indeks galeri. Tampilkan top-5.'),('05 / Evaluasi','P@5 = proporsi top-5 relevan; R@5 = proporsi seluruh galeri relevan yang ditemukan; AP memakai ranking lengkap; mAP = rata-rata AP 472 kueri.')]:
-        st.markdown(f'**{name}**'); st.write(detail)
-    st.dataframe(pd.DataFrame([{'Skenario':s,'Metode':SCENARIO_LABELS[s],'Dimensi':DIMS[s]} for s in SCENARIO_LABELS]),hide_index=True,use_container_width=True)
-    st.caption('Relevansi berdasarkan kesamaan label, bukan kemiripan semantik yang dinilai manusia. Satu dataset dan satu split.')
+    showcase_header('04 / RESEARCH METHOD', 'Dari piksel ke peringkat.',
+                    'Tidak ada pelatihan model klasifikasi pada aplikasi ini. Pencarian menggunakan ekstraksi fitur dan fungsi jarak asli P12.')
+    st.markdown('<div class="editorial-section"><small>HOW IT WORKS</small><h2>Proses pencarian visual.</h2><p>Setiap kueri diproses dengan representasi fitur yang sama seperti gambar dalam indeks galeri.</p></div>',unsafe_allow_html=True)
+    steps = [
+        ('01','Input gambar','Unggah foto atau ambil dari dataset.'),
+        ('02','Praproses','Koreksi orientasi dan penyesuaian citra.'),
+        ('03','Ekstraksi fitur','HSV, RGB, LBP atau HOG sesuai skenario.'),
+        ('04','Jarak fitur','Euclidean, Manhattan, atau cosine.'),
+        ('05','Ranking gambar','Urutkan galeri dan tampilkan lima terdekat.'),
+    ]
+    st.markdown('<div class="method-steps">' + ''.join(
+        f'<div class="method-step"><small>{number} / STEP</small><h3>{esc(label)}</h3><p>{esc(detail)}</p></div>'
+        for number,label,detail in steps
+    ) + '</div>',unsafe_allow_html=True)
+    st.markdown('<div class="editorial-section"><small>FEATURE LIBRARY</small><h2>Tiga jenis informasi visual.</h2><p>Warna, tekstur, dan orientasi tepi menjelaskan karakteristik yang berbeda dari suatu citra batik.</p></div>',unsafe_allow_html=True)
+    descriptors = [
+        ('HSV','01 / WARNA','Histogram HSV / RGB','512 dimensi. Merangkum distribusi warna, namun tidak menyimpan susunan spasial piksel.'),
+        ('LBP','02 / TEKSTUR','Local Binary Pattern','256 dimensi. Mewakili pola tekstur lokal berdasarkan hubungan piksel tetangga.'),
+        ('HOG','03 / GRADIEN','Histogram of Oriented Gradients','1.764 dimensi. Mewakili struktur orientasi tepi pada grid citra.'),
+    ]
+    st.markdown('<div class="feature-trio">' + ''.join(
+        f'<article class="feature-panel"><div class="feature-initial">{token}</div><small>{esc(code)}</small>'
+        f'<h3>{esc(title)}</h3><p>{esc(desc)}</p></article>'
+        for token,code,title,desc in descriptors
+    )+'</div>',unsafe_allow_html=True)
+    st.markdown('<div class="editorial-section"><small>PROTOCOL</small><h2>Tujuh skenario, satu dataset.</h2><p>Empat perbandingan warna dan tiga kombinasi fitur diukur dengan protokol yang sama.</p></div>',unsafe_allow_html=True)
+    st.dataframe(pd.DataFrame([
+        {'Skenario':sid,'Deskriptor dan metrik jarak':SCENARIO_LABELS[sid],'Dimensi':DIMS[sid]}
+        for sid in SCENARIO_LABELS
+    ]),hide_index=True,use_container_width=True)
+    st.markdown('<div class="research-note"><b>Ruang lingkup dan batasan</b><p>Dataset awal 2.448 citra; 90 salinan identik dihapus sehingga tersisa 2.358 gambar unik. Audit menandai 134 pasangan kandidat pHash dan membagi data menjadi 472 kueri serta 1.886 galeri menggunakan split group-aware seed 42. Relevansi dihitung dari kesamaan label, bukan penilaian kemiripan semantik manusia. Hasil hanya berlaku pada protokol eksperimen yang digunakan.</p></div>',unsafe_allow_html=True)
 
-st.markdown('<div class="site-footer"><div><div class="footer-title">Batik Atlas</div><div class="footer-meta">Tsabita Arni Safitri Azzila · Asa Saila Rahma<br>Program Studi Informatika — Universitas Muhammadiyah Malang</div></div><div class="footer-meta">P12 · Image Retrieval Research Demo<br>HSV · LBP · HOG / 2026</div></div>', unsafe_allow_html=True)
+
+st.markdown(
+    '<footer class="museum-footer"><div><strong>BATIK ATLAS <span>✳</span></strong>'
+    '<p>An Indonesian visual heritage research archive.</p></div>'
+    '<div><small>ACADEMIC PROJECT</small><p>Temu Kembali Citra<br>Universitas Muhammadiyah Malang</p></div>'
+    '<div><small>RESEARCH TEAM</small><p>Tsabita Arni Safitri Azzila<br>Asa Saila Rahma</p></div></footer>',
+    unsafe_allow_html=True,
+)
 st.caption('Dataset: Putra & Zamzami (2025), Mendeley Data v1 · [DOI 10.17632/5hp2dg7n3m.1](https://doi.org/10.17632/5hp2dg7n3m.1) · CC BY 4.0; perhatikan hak gambar pihak ketiga sebelum redistribusi publik.')
