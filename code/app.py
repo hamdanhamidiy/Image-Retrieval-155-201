@@ -137,47 +137,84 @@ def render_bars(rows, field, metric_name):
 
 
 st.markdown(
-    '<header class="atlas-header"><div class="atlas-id"><span class="atlas-symbol">✳</span>'
-    '<div><strong>BATIK ATLAS</strong><small>INDONESIAN VISUAL ARCHIVE</small></div></div>'
-    '<div class="atlas-edition"><span class="online-dot"></span> RESEARCH COLLECTION / 2026</div></header>',
+    '<header class="atlas-header"><div class="atlas-id"><span class="atlas-symbol">◈</span>'
+    '<div><strong>BATIK ATLAS</strong><small>CONTENT-BASED IMAGE RETRIEVAL</small></div></div>'
+    '<div class="atlas-edition"><span class="online-dot"></span> FINAL PROJECT / UMM · 2026</div></header>',
     unsafe_allow_html=True,
 )
 page = st.radio('Navigasi', ['Pencarian', 'Evaluasi', 'Koleksi', 'Metode'],
                 horizontal=True, label_visibility='collapsed', key='page')
 
 if page == 'Pencarian':
-    motif_hero = ['Kawung', 'Parang', 'Megamendung', 'Truntum']
-    tiles = []
-    for motif in motif_hero:
-        i = gallery[labels[gallery] == motif][0]
-        tiles.append(
-            f'<div class="mosaic-tile"><img src="{thumb_uri(paths[i], 760)}" alt="Batik {esc(motif)}">'
-            f'<span>{esc(motif).upper()}</span></div>'
+    best = summary.loc[summary.mAP.idxmax()]
+    best_map = float(best.mAP) * 100
+    best_p5 = float(best.precision_at_5) * 100
+    gain = float(best.delta_mAP_vs_S1) * 100
+    cover_motif = 'Kawung'
+    cover_id = gallery[labels[gallery] == cover_motif][0]
+    cover_uri = thumb_uri(paths[cover_id], 650)
+    motifa = gallery[labels[gallery] == 'Parang'][0]
+    motifb = gallery[labels[gallery] == 'Megamendung'][0]
+    thumbnail_a = thumb_uri(paths[motifa], 510)
+    thumbnail_b = thumb_uri(paths[motifb], 510)
+    st.markdown(
+        '<div class="dashboard-topline"><span class="dashboard-breadcrumb">HOME / DASHBOARD / BATIK RETRIEVAL</span>'
+        '<span class="dashboard-status"><i></i> INDEKS PENELITIAN SIAP</span></div>'
+        '<div class="dash-overview">'
+        '<div class="dash-greeting"><div class="dash-kicker"><b>D</b>ashboard</div>'
+        '<h1>Selamat datang<br>di Batik Atlas.</h1>'
+        '<p>Laboratorium temu kembali citra batik Indonesia. '
+        'Eksplorasi motif, bandingkan skenario, dan pelajari hasilnya dalam satu dashboard.</p>'
+        '<span class="dash-greeting-bottom"><b>INFORMATIKA UMM</b> / FINAL PROJECT 2026</span></div>'
+        '<div class="dash-hero-kpi"><div class="dash-kpi-top"><span>▥</span>'
+        '<div><small>BEST RETRIEVAL PERFORMANCE</small><strong>Performa Pencarian</strong></div></div>'
+        f'<div class="dash-main-number">{best_map:.2f}<span>%</span></div>'
+        f'<div class="dash-kpi-under">mAP TERBAIK <b>{esc(best.scenario)}</b>'
+        f'<span class="dash-gain">↑ {gain:.2f} pp vs S1</span></div>'
+        '<div class="dash-kpi-decor dash-kpi-decor-one"></div><div class="dash-kpi-decor dash-kpi-decor-two"></div>'
+        '</div>'
+        '<div class="dash-mini-stack">'
+        '<div class="dash-mini"><small>◈ &nbsp; CITRA GALERI</small><strong>1.886</strong><span>Dalam indeks pencarian</span></div>'
+        f'<div class="dash-mini"><small>◉ &nbsp; PRECISION@5 TERBAIK</small>'
+        f'<strong>{best_p5:.2f}%</strong><span>Evaluasi 472 kueri</span></div></div>'
+        '<div class="dash-image-card"><img src="' + cover_uri + '" alt="Batik Kawung dari dataset">'
+        '<div class="dash-image-overlay"><small>FEATURED MOTIF</small><strong>Kawung</strong></div></div>'
+        '</div>',unsafe_allow_html=True,
+    )
+    rows = []
+    for row in summary.itertuples():
+        sid = str(row.scenario)
+        is_best = sid == str(best.scenario)
+        cls = 'is-best' if is_best else ''
+        rows.append(
+            f'<div class="overview-table-row {cls}">'
+            f'<span class="scenario-chip">{esc(sid)}</span><strong>{esc(SCENARIO_LABELS[sid])}</strong>'
+            f'<span>{float(row.mAP)*100:.2f}%</span><span>{float(row.precision_at_5)*100:.2f}%</span>'
+            f'<span class="table-pill">{"TERBAIK" if is_best else "DIUJI"}</span></div>'
         )
     st.markdown(
-        '<div class="museum-hero"><div class="museum-copy">'
-        '<div class="museum-index"><span>✣</span> CULTURAL IMAGE / 001</div>'
-        '<h1>Jejak budaya.<br><em>Dicari lewat visual.</em></h1>'
-        '<p>Jelajahi ribuan citra batik Indonesia dengan sistem temu kembali berbasis warna, '
-        'tekstur, dan struktur tepi. Satu gambar kueri, lima hasil terdekat.</p>'
-        '<div class="museum-pills"><span>HSV · RGB</span><span>LBP · HOG</span>'
-        '<span>7 RESEARCH METHODS</span></div></div>'
-        '<div class="museum-gallery">' + ''.join(tiles) +
-        '<div class="museum-counter"><strong>2,358</strong><small>GAMBAR UNIK<br>DALAM PENELITIAN</small></div>'
-        '</div></div>', unsafe_allow_html=True,
+        '<section class="dash-workspace"><div class="dash-workspace-head"><div>'
+        '<small>RESEARCH OVERVIEW / 7 SCENARIOS</small>'
+        '<h2>Ringkasan eksperimen</h2><p>Hasil asli dari tujuh skenario pada 472 citra kueri.</p></div>'
+        '<div class="dash-workspace-mark">P12 <span>●</span> REPRODUCIBLE</div></div>'
+        '<div class="dash-workspace-grid"><div class="overview-table">'
+        '<div class="overview-table-head"><span>SKENARIO</span><span>FITUR & METRIK</span>'
+        '<span>mAP</span><span>P@5</span><span>STATUS</span></div>'
+        + ''.join(rows) + '</div>'
+        '<div class="dash-aside"><div class="dash-aside-top">'
+        '<small>START VISUAL SEARCH</small><h3>Cari motif<br>yang serupa.</h3>'
+        '<p>Unggah gambar atau pilih sampel batik untuk mencari lima hasil terdekat.</p></div>'
+        '<div class="dash-aside-art"><img src="' + thumbnail_a + '" alt="Motif Parang">'
+        '<img src="' + thumbnail_b + '" alt="Motif Megamendung">'
+        '<div class="dash-aside-circle">＋</div></div>'
+        '<span class="dash-aside-foot">↓ MULAI PENCARIAN DI BAWAH</span>'
+        '</div></div></section>',unsafe_allow_html=True,
     )
     st.markdown(
-        '<div class="workflow-strip">'
-        '<div><b>01</b><span><strong>Input gambar</strong><small>Dataset / unggah</small></span></div>'
-        '<div><b>02</b><span><strong>Metode retrieval</strong><small>7 skenario</small></span></div>'
-        '<div><b>03</b><span><strong>Hasil pencarian</strong><small>5 ranking nyata</small></span></div>'
-        '</div>', unsafe_allow_html=True,
-    )
-    st.markdown(
-        '<div class="editorial-section"><small>THE RETRIEVAL STUDIO</small>'
-        '<h2>Mulai pencarian.</h2><p>Unggah foto atau ambil contoh dari dataset. '
-        'Pilih metode untuk membandingkan gambar dengan galeri penelitian.</p></div>',
-        unsafe_allow_html=True,
+        '<div class="dashboard-section-title"><div><small>SEARCH ENGINE / INTERACTIVE DEMO</small>'
+        '<h2>Visual Search Studio</h2><p>Jalankan pencarian langsung dengan gambar batik, '
+        'lalu tampilkan hasil berdasarkan jarak fitur sesungguhnya.</p></div>'
+        '<span class="dashboard-section-index">01 / 04</span></div>',unsafe_allow_html=True,
     )
     left, right = st.columns([1.05, .95], gap='large')
     im = None
