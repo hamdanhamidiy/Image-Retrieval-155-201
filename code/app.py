@@ -72,52 +72,56 @@ paths = index['relative_paths']; labels = index['labels']; splits = index['split
 query = np.flatnonzero(splits == 'query'); gallery = np.flatnonzero(splits == 'gallery')
 summary = table('summary_7_scenarios.csv')
 
-st.markdown('<div class="brand"><div class="brand-name">Batik Atlas <span>VISUAL SEARCH</span></div><div class="eyebrow">P12 / INFORMATIKA UMM</div></div>', unsafe_allow_html=True)
+st.markdown('<div class="brand"><div class="brand-lockup"><div class="brand-mark">B.</div><div><div class="brand-name">Batik Atlas</div><div class="brand-sub">Visual retrieval laboratory</div></div></div><div class="brand-right"><span class="brand-caption"><i class="live-dot"></i>P12 · Informatika UMM</span></div></div>', unsafe_allow_html=True)
 page = st.radio('Navigasi', ['Pencarian', 'Evaluasi', 'Koleksi', 'Metode'], horizontal=True, label_visibility='collapsed', key='page')
 
 if page == 'Pencarian':
     left, right = st.columns([1.55, 1], gap='large')
     with left:
-        st.markdown('<div class="hero"><div class="eyebrow">Content-based image retrieval</div><h1>Temukan batik.<br>Melalui kemiripan visual.</h1><p>Telusuri koleksi motif Indonesia menggunakan warna, tekstur, dan struktur gradien. Satu gambar, lima hasil terdekat.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="hero"><div class="eyebrow">Eksplorasi budaya × Computer vision</div><h1>Jejak motif.<br><em>Ditemukan lewat visual.</em></h1><p>Jelajahi arsip batik Indonesia dengan pencarian berbasis warna, tekstur, dan arah tepi. Unggah gambar atau pilih sampel; sistem akan menyusun lima citra galeri paling dekat.</p><div class="hero-pills"><span>HSV / RGB</span><span>Local Binary Pattern</span><span>Histogram of Oriented Gradients</span></div></div>', unsafe_allow_html=True)
     with right:
+        st.markdown('<div class="visual-title"><span>Cuplikan arsip penelitian</span><strong>ORIGINAL DATASET</strong></div>', unsafe_allow_html=True)
         hero_cols = st.columns(3, gap='small')
         for col, motif in zip(hero_cols, ['Kawung','Megamendung','Parang']):
             i = gallery[labels[gallery]==motif][0]
             col.image(view_image(dataset_image(paths[i])), use_container_width=True)
-            col.caption(motif)
-        st.caption('Foto asli dari galeri penelitian')
+            col.markdown(f'<div class="motif-caption">{motif}</div>', unsafe_allow_html=True)
+        st.caption('Contoh gambar langsung dari koleksi galeri P12; bukan ilustrasi buatan.')
     a,b,c = st.columns(3)
-    a.metric('Citra galeri','1.886'); b.metric('Motif','05'); c.metric('Skenario','07')
+    a.metric('Gambar galeri','1.886'); b.metric('Motif batik','05'); c.metric('Metode retrieval','07')
+    st.markdown('<div class="prelude"><strong>Alur demo</strong><span class="arrow">01</span>Pilih sampel / unggah foto<span class="arrow">02</span>Tentukan metode<span class="arrow">03</span>Lihat lima citra terdekat</div>', unsafe_allow_html=True)
     st.divider()
     left, right = st.columns([1, 1.1], gap='large')
     im = None; known_path = None; known_label = None; source_id = None
     with left:
-        section('01 / GAMBAR KUERI')
-        source = st.radio('Sumber gambar', ['Contoh dataset','Unggah gambar'], horizontal=True)
-        if source == 'Contoh dataset':
-            motif = st.selectbox('Motif contoh', MOTIFS)
-            choices = query[labels[query]==motif].tolist()
-            selected = st.selectbox('Gambar kueri', choices, format_func=lambda x:Path(str(paths[x])).name, key='sample_'+motif)
-            known_path = str(paths[selected]); known_label = str(labels[selected]); source_id = known_path
-            im = dataset_image(known_path)
-        else:
-            upload = st.file_uploader('Pilih gambar (maks. 15 MB)', type=['jpg','jpeg','png','webp','bmp'])
-            if upload is not None:
-                try:
-                    data = upload.getvalue(); im = decode(data); source_id = hashlib.sha256(data).hexdigest()
-                except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as e:
-                    st.error(f'Gambar tidak bisa diproses: {e}')
-        if im is not None:
-            st.image(view_image(im), width=230, caption=f'Kueri · {known_label or "unggahan pengguna"}')
+        with st.container(border=True):
+            section('01 / GAMBAR KUERI')
+            source = st.radio('Sumber gambar', ['Contoh dataset','Unggah gambar'], horizontal=True)
+            if source == 'Contoh dataset':
+                motif = st.selectbox('Motif contoh', MOTIFS)
+                choices = query[labels[query]==motif].tolist()
+                selected = st.selectbox('Gambar kueri', choices, format_func=lambda x:Path(str(paths[x])).name, key='sample_'+motif)
+                known_path = str(paths[selected]); known_label = str(labels[selected]); source_id = known_path
+                im = dataset_image(known_path)
+            else:
+                upload = st.file_uploader('Pilih gambar (maks. 15 MB)', type=['jpg','jpeg','png','webp','bmp'])
+                if upload is not None:
+                    try:
+                        data = upload.getvalue(); im = decode(data); source_id = hashlib.sha256(data).hexdigest()
+                    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as e:
+                        st.error(f'Gambar tidak bisa diproses: {e}')
+            if im is not None:
+                st.image(view_image(im), width=230, caption=f'Kueri · {known_label or "unggahan pengguna"}')
     with right:
-        section('02 / KONFIGURASI PENCARIAN')
-        s = st.selectbox('Skenario utama', list(SCENARIO_LABELS), index=6, format_func=scenario_name)
-        compare = st.checkbox('Bandingkan dengan skenario lain')
-        other = st.selectbox('Skenario pembanding', [x for x in SCENARIO_LABELS if x!=s], format_func=scenario_name) if compare else None
-        st.markdown(f'<div class="statline"><span>Dimensi fitur</span><strong>{DIMS[s]:,}</strong></div>', unsafe_allow_html=True)
-        st.caption('S1–S4: baseline warna. S5–S7: fusi fitur dengan bobot sama. Semua mencari di galeri yang sama.')
-        st.caption('Jarak terkecil menempati ranking pertama; bukan persentase kemiripan atau probabilitas.')
-        clicked = st.button('Cari gambar serupa', type='primary', use_container_width=True, disabled=im is None)
+        with st.container(border=True):
+            section('02 / KONFIGURASI PENCARIAN')
+            s = st.selectbox('Skenario utama', list(SCENARIO_LABELS), index=6, format_func=scenario_name)
+            compare = st.checkbox('Bandingkan dengan skenario lain')
+            other = st.selectbox('Skenario pembanding', [x for x in SCENARIO_LABELS if x!=s], format_func=scenario_name) if compare else None
+            st.markdown(f'<div class="statline"><span>Dimensi fitur</span><strong>{DIMS[s]:,}</strong></div>', unsafe_allow_html=True)
+            st.caption('S1–S4: baseline warna. S5–S7: fusi fitur dengan bobot sama. Semua mencari di galeri yang sama.')
+            st.caption('Jarak terkecil menempati ranking pertama; bukan persentase kemiripan atau probabilitas.')
+            clicked = st.button('Cari gambar serupa', type='primary', use_container_width=True, disabled=im is None)
     signature = (source_id, s, other)
     if clicked and im is not None:
         output = []
@@ -133,7 +137,8 @@ if page == 'Pencarian':
     cached = st.session_state.get('retrieval')
     if cached and cached[0] == signature and im is not None:
         st.divider(); section('03 / HASIL PENCARIAN')
-        st.subheader('Lima gambar terdekat')
+        st.markdown('<div class="small-heading">Lima gambar dengan jarak fitur terkecil</div>', unsafe_allow_html=True)
+        st.caption('Urutan dihasilkan oleh indeks fitur asli. Nilai jarak bukan probabilitas atau persen kemiripan.')
         per_query = table('per_query.csv') if known_path else None
         for method, matches, elapsed in cached[1]:
             st.markdown(f'**{scenario_name(method)}**')
@@ -141,12 +146,17 @@ if page == 'Pencarian':
             cols = st.columns(5, gap='small')
             for rank, (col, (path, label, dist)) in enumerate(zip(cols,matches),1):
                 with col:
-                    st.markdown(f'<div class="rank {"first" if rank==1 else ""}">RANK / {rank:02}</div>', unsafe_allow_html=True)
-                    st.image(view_image(dataset_image(path)), use_container_width=True)
-                    st.markdown(f'**{label}**')
-                    st.caption(f'Jarak {dist:.6f}')
-                    if known_label:
-                        st.caption('Relevan' if label==known_label else 'Label berbeda')
+                    with st.container(border=True):
+                        st.markdown(f'<div class="rank {"first" if rank==1 else ""}"><span>POSISI / {rank:02}</span></div>', unsafe_allow_html=True)
+                        st.image(view_image(dataset_image(path)), use_container_width=True)
+                        st.markdown(f'**{label}**')
+                        st.caption(f'Jarak fitur · {dist:.6f}')
+                        if known_label:
+                            state = 'match' if label == known_label else 'different'
+                            caption = 'Motif sesuai' if label == known_label else 'Label berbeda'
+                            st.markdown(f'<span class="result-state {state}">{caption}</span>', unsafe_allow_html=True)
+                        else:
+                            st.markdown('<span class="result-state neutral">Hasil retrieval</span>', unsafe_allow_html=True)
             if known_label:
                 hits=sum(label==known_label for _,label,_ in matches); R=int(np.sum(labels[gallery]==known_label))
                 recorded=per_query[(per_query.scenario==method)&(per_query.query_path==known_path)]
@@ -217,6 +227,5 @@ else:
     st.dataframe(pd.DataFrame([{'Skenario':s,'Metode':SCENARIO_LABELS[s],'Dimensi':DIMS[s]} for s in SCENARIO_LABELS]),hide_index=True,use_container_width=True)
     st.caption('Relevansi berdasarkan kesamaan label, bukan kemiripan semantik yang dinilai manusia. Satu dataset dan satu split.')
 
-st.divider()
-st.caption('Batik Atlas · Tsabita Arni Safitri Azzila & Asa Saila Rahma · Universitas Muhammadiyah Malang · P12')
+st.markdown('<div class="site-footer"><div><div class="footer-title">Batik Atlas</div><div class="footer-meta">Tsabita Arni Safitri Azzila · Asa Saila Rahma<br>Program Studi Informatika — Universitas Muhammadiyah Malang</div></div><div class="footer-meta">P12 · Image Retrieval Research Demo<br>HSV · LBP · HOG / 2026</div></div>', unsafe_allow_html=True)
 st.caption('Dataset: Putra & Zamzami (2025), Mendeley Data v1 · [DOI 10.17632/5hp2dg7n3m.1](https://doi.org/10.17632/5hp2dg7n3m.1) · CC BY 4.0; perhatikan hak gambar pihak ketiga sebelum redistribusi publik.')
