@@ -912,4 +912,133 @@ li[role="option"]:hover,
   }
 }
 
+
+/* ============================================================
+   P12 testing panels — fully opaque surfaces
+   Scope precisely to the two named Streamlit containers so the
+   batik watermark remains visible only around the testing area.
+   ============================================================ */
+.st-key-query_panel,
+.st-key-method_panel,
+.st-key-query_panel[data-testid="stVerticalBlockBorderWrapper"],
+.st-key-method_panel[data-testid="stVerticalBlockBorderWrapper"],
+.st-key-query_panel [data-testid="stVerticalBlockBorderWrapper"],
+.st-key-method_panel [data-testid="stVerticalBlockBorderWrapper"] {
+  background-color: #F8FCFE !important;
+  background-image: linear-gradient(148deg, #FFFFFF 0%, #F7FBFE 64%, #EAF4F9 100%) !important;
+  background-blend-mode: normal !important;
+  border: 1px solid #BBD7E6 !important;
+  border-radius: 17px !important;
+  box-shadow:
+    0 18px 38px rgba(14,61,84,.13),
+    0 3px 10px rgba(14,61,84,.05),
+    inset 0 1px 0 #FFFFFF !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  isolation: isolate;
+}
+.st-key-query_panel::before,
+.st-key-method_panel::before,
+.st-key-query_panel::after,
+.st-key-method_panel::after {
+  content: none !important;
+  display: none !important;
+}
+/* Avoid faint labels on the two functional panels. */
+.st-key-query_panel .panel-heading,
+.st-key-method_panel .panel-heading {
+  border-bottom: 1px solid #D7E8EF !important;
+  opacity: 1 !important;
+}
+.st-key-query_panel .panel-heading h3,
+.st-key-method_panel .panel-heading h3 {
+  color: #153E56 !important;
+  font-weight: 800 !important;
+}
+.st-key-query_panel .panel-heading p,
+.st-key-method_panel .panel-heading p,
+.st-key-query_panel label,
+.st-key-method_panel label,
+.st-key-query_panel [data-testid="stWidgetLabel"] p,
+.st-key-method_panel [data-testid="stWidgetLabel"] p,
+.st-key-query_panel [data-testid="stCaptionContainer"],
+.st-key-method_panel [data-testid="stCaptionContainer"] {
+  color: #4B6573 !important;
+  opacity: 1 !important;
+}
+.st-key-query_panel [data-testid="stRadio"] label p,
+.st-key-method_panel [data-testid="stCheckbox"] label p {
+  color: #2D4C5B !important;
+}
+/* Inputs & selector triggers are opaque independently of the panel. */
+.st-key-query_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+.st-key-method_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+.st-key-query_panel [data-testid="stFileUploaderDropzone"] {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #193D51 !important;
+  border: 1px solid #A9CDDE !important;
+  opacity: 1 !important;
+}
+.st-key-query_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div:hover,
+.st-key-method_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div:hover {
+  border-color: #358EB6 !important;
+}
+/* Secondary information boxes: solid blue instead of translucent grey. */
+.st-key-method_panel .settings-stats {
+  background-color: #E7F3FA !important;
+  background-image: none !important;
+  border: 1px solid #B6D8E8 !important;
+  border-left: 3px solid #168DBD !important;
+  color: #21495E !important;
+  border-radius: 10px !important;
+  opacity: 1 !important;
+}
+.st-key-method_panel .settings-stats strong {
+  color: #104665 !important;
+}
+.st-key-method_panel .settings-stats small {
+  color: #36718A !important;
+}
+/* Query preview stays richly colored and fully opaque. */
+.st-key-query_panel .input-preview {
+  background: #143C51 !important;
+  background-image: none !important;
+  border: 1px solid #285D71 !important;
+  border-radius: 11px !important;
+  opacity: 1 !important;
+  box-shadow: 0 9px 20px rgba(12,57,79,.13) !important;
+}
+.st-key-query_panel .input-preview strong {
+  color: #FFFFFF !important;
+}
+/* Primary button: avoid low-contrast transparent text. */
+.st-key-method_panel .stButton button[kind="primary"]:not(:disabled),
+.st-key-method_panel [data-testid="stBaseButton-primary"]:not(:disabled) {
+  background: linear-gradient(115deg, #07567F, #1689B4) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #0D638B !important;
+  opacity: 1 !important;
+  box-shadow: 0 12px 20px rgba(11,97,136,.19) !important;
+}
+.st-key-method_panel .stButton button[kind="primary"]:not(:disabled) *,
+.st-key-method_panel [data-testid="stBaseButton-primary"]:not(:disabled) * {
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+}
+.st-key-method_panel .stButton button:disabled {
+  background: #B4D0DE !important;
+  color: #37596C !important;
+  opacity: 1 !important;
+}
+/* Keep the pattern outside and the interior panels clean on mobile. */
+@media (max-width: 768px) {
+  .st-key-query_panel,
+  .st-key-method_panel {
+    border-radius: 13px !important;
+    box-shadow: 0 11px 24px rgba(14,61,84,.1) !important;
+  }
+}
+
 </style>
