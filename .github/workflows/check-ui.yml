@@ -1,0 +1,31 @@
+name: Check Streamlit UI syntax
+on:
+  push:
+    branches:
+      - main
+      - 'ui/**'
+  pull_request:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check Python syntax
+        run: |
+          python -m py_compile app.py code/app.py code/demo.py
+      - name: Check UI assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          app = Path("code/app.py").read_text(encoding="utf-8")
+          css = Path("code/style.css").read_text(encoding="utf-8")
+          assert "from demo import SCENARIO_LABELS, search" in app
+          assert "render_results(matches, known_label)" in app
+          assert "museum-hero" in app
+          assert "museum-hero" in css
+          assert css.startswith("<style>") and css.strip().endswith("</style>")
+          print("Static UI checks OK")
+          PY
