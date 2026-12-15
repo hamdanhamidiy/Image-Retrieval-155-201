@@ -288,28 +288,39 @@ if page == 'Pencarian':
         st.markdown('<div class="input-ready">● &nbsp; Gambar siap. Klik tombol pencarian untuk menghasilkan ranking.</div>', unsafe_allow_html=True)
 
 elif page == 'Evaluasi':
-    section('P12 / EKSPERIMEN ASLI'); st.title('Hasil penelitian')
-    st.write('Hasil tersimpan dari ZIP P12 terbaru; 472 kueri × 7 skenario, pada galeri yang sama. Tidak dihitung dari satu demo.')
-    best=summary.loc[summary.mAP.idxmax()]; a,b,c=st.columns(3)
-    a.metric(f'mAP terbaik · {best.scenario}',pct(best.mAP),f'+{best.delta_mAP_vs_S1*100:.2f} pp vs S1')
-    b.metric('Precision@5 · S7',pct(best.precision_at_5)); c.metric('Recall@5 · S7',pct(best.recall_at_5,3))
-    metric=st.radio('Metrik',list(METRICS),horizontal=True); field=METRICS[metric]
-    chart=summary[['scenario',field]].copy(); chart[field]*=100
-    st.bar_chart(chart,x='scenario',y=field,color='#35594C',y_label=f'{metric} (%)')
-    display=summary[['scenario','mAP','precision_at_5','recall_at_5','delta_mAP_vs_S1']].copy()
+    showcase_header('02 / PERFORMANCE STUDY', 'Angka di balik pencarian.',
+                    'Hasil tujuh skenario pada 472 kueri dan 1.886 gambar galeri yang sama. Semua angka berasal dari keluaran eksperimen P12.')
+    best = summary.loc[summary.mAP.idxmax()]
+    a,b,c = st.columns(3)
+    a.metric(f'mAP terbaik · {best.scenario}', pct(best.mAP),
+             f'+{best.delta_mAP_vs_S1*100:.2f} pp vs S1')
+    b.metric('Precision@5 · S7',pct(best.precision_at_5))
+    c.metric('Recall@5 · S7',pct(best.recall_at_5,3))
+    st.markdown('<div class="editorial-section"><small>THE RESEARCH DATA</small><h2>Performa tujuh skenario.</h2><p>Bandingkan kualitas ranking berdasarkan metrik yang digunakan pada laporan penelitian.</p></div>', unsafe_allow_html=True)
+    metric = st.radio('Pilih metrik evaluasi', list(METRICS), horizontal=True)
+    field = METRICS[metric]
+    render_bars(summary, field, metric)
+    display = summary[['scenario','mAP','precision_at_5','recall_at_5','delta_mAP_vs_S1']].copy()
     display.insert(1,'Metode',display.scenario.map(SCENARIO_LABELS))
-    for col in ['mAP','precision_at_5','recall_at_5']: display[col]=display[col].map(lambda x:pct(x,3))
-    display['delta_mAP_vs_S1']=display['delta_mAP_vs_S1'].map(lambda x:f'{x*100:+.3f} pp')
-    st.dataframe(display,hide_index=True,use_container_width=True)
-    st.download_button('Unduh hasil eksperimen asli', (RESULTS/'summary_7_scenarios.csv').read_bytes(), 'summary_7_scenarios.csv','text/csv')
-    st.divider(); st.subheader('Per motif')
-    pc=table('per_class.csv'); motif=st.selectbox('Motif',MOTIFS); selected=pc[pc.label==motif].copy(); selected['mean_AP']*=100
-    st.bar_chart(selected,x='scenario',y='mean_AP',color='#35594C',y_label='Mean AP (%)')
-    st.image(str(RESULTS/'figures/mean_AP_by_class.png'),caption='Heatmap asli eksperimen P12',use_container_width=True)
-    with st.expander('Paired bootstrap (3.000 pengulangan)'):
+    for col in ['mAP','precision_at_5','recall_at_5']:
+        display[col] = display[col].map(lambda value: pct(value,3))
+    display['delta_mAP_vs_S1'] = display['delta_mAP_vs_S1'].map(lambda value: f'{value*100:+.3f} pp')
+    with st.expander('Buka tabel angka lengkap dan unduh CSV'):
+        st.dataframe(display,hide_index=True,use_container_width=True)
+        st.download_button('Unduh hasil eksperimen asli',(RESULTS/'summary_7_scenarios.csv').read_bytes(),
+                           'summary_7_scenarios.csv','text/csv')
+    st.markdown('<div class="editorial-section"><small>PER-CLASS PERFORMANCE</small><h2>Setiap motif berbeda.</h2><p>Hasil agregat tidak berarti setiap motif memperoleh kualitas pencarian yang sama. Periksa mean AP per kelas berikut.</p></div>', unsafe_allow_html=True)
+    pc = table('per_class.csv')
+    motif = st.selectbox('Pilih motif',MOTIFS)
+    selected = pc[pc.label == motif].copy()
+    selected['mean_AP'] *= 100
+    st.bar_chart(selected,x='scenario',y='mean_AP',color='#A4684F',y_label='Mean AP (%)')
+    st.image(str(RESULTS/'figures/mean_AP_by_class.png'),
+             caption='Heatmap mean AP per motif dari eksperimen P12',use_container_width=True)
+    with st.expander('Paired bootstrap · 3.000 pengulangan'):
         st.dataframe(table('bootstrap_paired_3000.csv'),hide_index=True,use_container_width=True)
-        st.caption('Interval pada split yang sama; bukan bukti generalisasi lintas dataset.')
-    st.caption('Recall@5 kecil karena jumlah citra relevan dalam galeri mencapai ratusan. mAP bukan akurasi klasifikasi.')
+        st.caption('Interval yang dilaporkan berlaku pada kueri dalam satu split dan bukan bukti generalisasi ke semua koleksi batik.')
+    st.markdown('<div class="research-note"><b>Membaca hasil dengan benar</b><p>mAP bukan akurasi klasifikasi. Recall@5 dapat tampak kecil karena setiap label memiliki ratusan citra relevan, sedangkan sistem mengambil hanya lima gambar. Peningkatan melalui fusi fitur bersifat agregat dan belum membuat semua ranking benar.</p></div>', unsafe_allow_html=True)
 
 elif page == 'Koleksi':
     section('ARSIP / LIMA MOTIF'); st.title('Koleksi batik')
