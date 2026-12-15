@@ -1,5 +1,7 @@
 from pathlib import Path
 import io
+import base64
+import html
 import hashlib
 from time import perf_counter
 import zipfile
@@ -71,6 +73,68 @@ index = load_index()
 paths = index['relative_paths']; labels = index['labels']; splits = index['splits']
 query = np.flatnonzero(splits == 'query'); gallery = np.flatnonzero(splits == 'gallery')
 summary = table('summary_7_scenarios.csv')
+
+@st.cache_data(show_spinner=False, max_entries=280)
+def thumb_uri(path, side=450):
+    return pil_uri(dataset_image(str(path)), side)
+
+
+def pil_uri(image, side=450):
+    image = view_image(image)
+    image.thumbnail((side, side), Image.Resampling.LANCZOS)
+    output = io.BytesIO()
+    image.save(output, format='JPEG', quality=79, optimize=True)
+    return 'data:image/jpeg;base64,' + base64.b64encode(output.getvalue()).decode('ascii')
+
+
+def esc(text):
+    return html.escape(str(text), quote=True)
+
+
+def showcase_header(kicker, heading, subtitle):
+    st.markdown(
+        f'<section class="editorial-intro"><span>{esc(kicker)}</span><h1>{esc(heading)}</h1>'
+        f'<p>{esc(subtitle)}</p></section>', unsafe_allow_html=True,
+    )
+
+
+def render_results(matches, known_label):
+    cards = []
+    for rank, (path, label, distance) in enumerate(matches, 1):
+        relevant = known_label is not None and label == known_label
+        state = 'matched' if relevant else ('missed' if known_label else 'neutral')
+        status = 'LABEL SESUAI' if relevant else ('LABEL BERBEDA' if known_label else 'HASIL RETRIEVAL')
+        cards.append(
+            f'<article class="art-result"><div class="result-visual">'
+            f'<img src="{thumb_uri(path, 600)}" alt="Peringkat {rank}, batik {esc(label)}">'
+            f'<span class="result-position">{rank:02d}</span></div>'
+            f'<div class="result-detail"><small>RANK / {rank:02d}</small>'
+            f'<h3>{esc(label)}</h3><span class="distance">Jarak fitur <b>{distance:.6f}</b></span>'
+            f'<span class="match-label {state}">{status}</span></div></article>'
+        )
+    st.markdown('<div class="art-result-grid">' + ''.join(cards) + '</div>', unsafe_allow_html=True)
+
+
+def render_bars(rows, field, metric_name):
+    values = [(str(row.scenario), float(getattr(row, field))*100) for row in rows.itertuples()]
+    scale = max(v for _,v in values) * 1.11
+    highest = max(v for _,v in values)
+    html_rows = []
+    for label, value in values:
+        pct_width = value / scale * 100
+        active = 'best' if abs(value-highest) < 1e-9 else ''
+        html_rows.append(
+            f'<div class="analysis-row {active}"><span>{label}</span><div class="analysis-track">'
+            f'<div style="width:{pct_width:.2f}%"></div></div><strong>{value:.3f}%</strong></div>'
+        )
+    st.markdown(
+        f'<div class="analysis-panel"><div class="analysis-title"><span>PERFORMANCE OVERVIEW / P12</span>'
+        f'<h3>{esc(metric_name)} — tujuh skenario</h3></div>' +
+        ''.join(html_rows) + '</div>',
+        unsafe_allow_html=True,
+    )
+
+
 
 st.markdown('<div class="brand"><div class="brand-lockup"><div class="brand-mark">B.</div><div><div class="brand-name">Batik Atlas</div><div class="brand-sub">Visual retrieval laboratory</div></div></div><div class="brand-right"><span class="brand-caption"><i class="live-dot"></i>P12 · Informatika UMM</span></div></div>', unsafe_allow_html=True)
 page = st.radio('Navigasi', ['Pencarian', 'Evaluasi', 'Koleksi', 'Metode'], horizontal=True, label_visibility='collapsed', key='page')
