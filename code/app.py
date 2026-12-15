@@ -323,22 +323,39 @@ elif page == 'Evaluasi':
     st.markdown('<div class="research-note"><b>Membaca hasil dengan benar</b><p>mAP bukan akurasi klasifikasi. Recall@5 dapat tampak kecil karena setiap label memiliki ratusan citra relevan, sedangkan sistem mengambil hanya lima gambar. Peningkatan melalui fusi fitur bersifat agregat dan belum membuat semua ranking benar.</p></div>', unsafe_allow_html=True)
 
 elif page == 'Koleksi':
-    section('ARSIP / LIMA MOTIF'); st.title('Koleksi batik')
-    st.write('Galeri penelitian yang digunakan oleh sistem pencarian.')
-    cols=st.columns(5,gap='small')
-    for col,motif in zip(cols,MOTIFS):
-        subset=gallery[labels[gallery]==motif]
-        col.image(view_image(dataset_image(paths[subset[0]])),use_container_width=True)
-        col.markdown(f'**{motif}**'); col.caption(f'{len(subset)} citra · {DESC[motif]}')
-    st.divider(); a,b=st.columns(2)
-    chosen=a.selectbox('Filter motif',['Semua']+MOTIFS)
-    ids=gallery if chosen=='Semua' else gallery[labels[gallery]==chosen]
-    page_size=20; pages=max(1,(len(ids)+page_size-1)//page_size)
-    number=b.selectbox('Halaman',range(1,pages+1),key='collection_'+chosen)
-    st.caption(f'{len(ids)} citra · halaman {number} dari {pages}')
-    for start in range(0,len(ids[(number-1)*page_size:number*page_size]),5):
-        for col,i in zip(st.columns(5),ids[(number-1)*page_size+start:min((number-1)*page_size+start+5,number*page_size)]):
-            col.image(view_image(dataset_image(paths[i])),use_container_width=True); col.caption(str(labels[i]))
+    showcase_header('03 / THE BATIK ARCHIVE', 'Lima motif, ribuan cerita.',
+                    'Setiap foto berasal dari data asli yang digunakan pada eksperimen. Kenali pola lalu telusuri arsip gambar.')
+    st.markdown('<div class="editorial-section"><small>THE FIVE MOTIFS</small><h2>Kenali koleksinya.</h2><p>Lima label batik dari Mendeley Data versi 1. Setiap motif memiliki ciri visual yang dapat berbeda di antara gambar.</p></div>', unsafe_allow_html=True)
+    motif_cards = []
+    for pos,motif in enumerate(MOTIFS,1):
+        subset = gallery[labels[gallery] == motif]
+        im_uri = thumb_uri(paths[subset[0]],600)
+        motif_cards.append(
+            f'<article class="motif-feature"><div class="motif-photo">'
+            f'<img src="{im_uri}" alt="Motif {esc(motif)}"><small>0{pos} / 05</small></div>'
+            f'<div><h3>{esc(motif)}</h3><p>{esc(DESC[motif])}</p>'
+            f'<b>{len(subset)} GAMBAR GALERI</b></div></article>'
+        )
+    st.markdown('<div class="motif-overview">' + ''.join(motif_cards) + '</div>', unsafe_allow_html=True)
+    st.markdown('<div class="editorial-section"><small>EXPLORE THE COLLECTION</small><h2>Jelajahi arsip.</h2><p>Filter berdasarkan label motif dan lihat gambar asli yang digunakan oleh sistem pencarian.</p></div>',unsafe_allow_html=True)
+    a,b = st.columns([1.5,.7])
+    chosen = a.selectbox('Filter motif',['Semua motif']+MOTIFS)
+    ids = gallery if chosen=='Semua motif' else gallery[labels[gallery]==chosen]
+    page_size = 16
+    total_pages = max(1,(len(ids)+page_size-1)//page_size)
+    number = b.selectbox('Halaman',range(1,total_pages+1),key='collection_'+chosen)
+    st.caption(f'{len(ids)} citra · halaman {number} dari {total_pages}')
+    chunk = ids[(number-1)*page_size:number*page_size]
+    cards = []
+    for ix in chunk:
+        motif = str(labels[ix])
+        uri = thumb_uri(paths[ix],460)
+        cards.append(
+            f'<article class="gallery-tile"><div class="gallery-photo"><img src="{uri}" '
+            f'alt="Galeri motif {esc(motif)}"><span>GALLERY / {int(ix):04d}</span></div>'
+            f'<div class="gallery-desc"><b>{esc(motif)}</b><small>BATIK ARCHIVE</small></div></article>'
+        )
+    st.markdown('<div class="gallery-grid">' + ''.join(cards) + '</div>',unsafe_allow_html=True)
 
 else:
     section('METODOLOGI / P12'); st.title('Dari gambar ke ranking')
